@@ -1,0 +1,31 @@
+<div
+  class="countdown-mount"
+  data-target-date="{{ block.settings.target_date }}"
+  data-label="{{ block.settings.label | escape }}"
+  {{ block.shopify_attributes }}
+></div>
+
+<script src="{{ 'countdown.js' | asset_url }}" defer></script>
+<link rel="stylesheet" href="{{ 'countdown.css' | asset_url }}">
+
+{% schema %}
+{
+  "name": "Product Countdown Timer",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "target_date",
+      "label": "Target date (ISO)",
+      "default": "2026-12-31T23:59:59Z",
+      "info": "Example: 2026-12-31T23:59:59Z"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Offer ends in"
+    }
+  ]
+}
+{% endschema %}

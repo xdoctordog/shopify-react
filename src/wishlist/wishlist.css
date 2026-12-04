@@ -1,0 +1,132 @@
+
+.wishlist-button-wrapper {
+  position: absolute;
+  top: 40px;
+  right: 12px;
+  z-index: 10;
+}
+
+.wishlist-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: none;
+  box-shadow: 10px 10px 14px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+
+  color: #e51b24;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.wishlist-button:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.wishlist-button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  background-color: rgba(229, 27, 36, 0.08);
+}
+
+.wishlist-button:focus-visible {
+  outline: 2px solid #e51b24;
+  outline-offset: 2px;
+}
+
+.wishlist-button svg {
+  width: 22px;
+  height: 22px;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.wishlist-button.is-active,
+.wishlist-button[aria-pressed="true"] {
+  background-color: transparent;
+  color: #e51b24;
+  box-shadow: 0 2px 8px rgba(229, 27, 36, 0.3);
+}
+
+.wishlist-button.is-active svg,
+.wishlist-button[aria-pressed="true"] svg {
+  fill: #e51b24;
+  stroke: #e51b24;
+}
+
+.wishlist-button.is-active:hover,
+.wishlist-button[aria-pressed="true"]:hover {
+  background-color: rgba(229, 27, 36, 0.08);
+  transform: scale(1.08);
+}
+
+/* --- Styles for the counter in the header --- */
+.wishlist-counter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  text-decoration: none;
+  color: #333;
+  transition: transform 0.2s ease;
+}
+
+.wishlist-counter:hover {
+  transform: scale(1.1);
+}
+
+.wishlist-counter__icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Red label with a number */
+.wishlist-counter__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: #e53935;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.wishlist-button.active svg {
+  fill: #e53935;
+  stroke: #e53935;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

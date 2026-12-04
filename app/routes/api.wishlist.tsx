@@ -1,0 +1,293 @@
+
+import type { Route } from "./+types/api.wishlist";
+import { authenticate, unauthenticated } from "../shopify.server";
+
+import type {
+    WishlistActionPayload,
+    WishlistErrorResponse,
+    WishlistGetResponse,
+    WishlistMutationResponse,
+} from "../types/wishlist"
+
+const WISHLIST_METAFIELD_NAMESPACE = 'custom';
+const WISHLIST_METAFIELD_KEY = 'wishlist_items';
+
+type AdminGraphqlClient = {
+    graphql: (
+        query: string,
+        options?: { variables?: Record<string, unknown>}
+    ) => Promise<Response>;
+}
+
+async function getWishlistContext(request: Request) {
+  const { session } = await authenticate.public.appProxy(request);
+  const url = new URL(request.url);
+
+  const shop = session?.shop ?? url.searchParams.get("shop");
+  const customerId = url.searchParams.get("logged_in_customer_id");
+
+  return { shop, customerId };
+}
+
+function toCustomerGrid(customerId: string): string {
+    const cleadCustomerId = customerId.trim();
+
+    if (cleadCustomerId.startsWith("gid://shopify/Customer")) {
+
+        return cleadCustomerId;
+    }
+
+    return `gid://shopify/Customer/${cleadCustomerId}`;
+}
+
+function parseWishlistItems(rawValue: string | null | undefined): string[] {
+    if(!rawValue) {
+        return [];
+    }
+
+    try {
+        const parsed: unknown = JSON.parse(rawValue);
+        if (!Array.isArray(parsed)) {
+            return [];
+        }
+
+        return parsed
+            .map((item) => String(item).trim())
+            .filter((item) => item.length > 0);
+    } catch {
+        return [];
+    }
+}
+
+async function getAdminClient(shop: string): Promise<AdminGraphqlClient> {
+    const { admin } = await unauthenticated.admin(shop);
+
+    return admin;
+}
+
+async function fetchCustomerWishlist(
+    admin: AdminGraphqlClient,
+    customerGrid: string,
+): Promise<string[]> {
+    const query = `#graphql
+        query GetCustomerWishlist($id: ID!, $namespace: String!, $key: String!) {
+            customer(id: $id) {
+                id
+                metafield(namespace: $namespace, key: $key) {
+                    value
+                }
+            }
+        }
+    `;
+
+    const response = await admin.graphql(query, {
+        variables: {
+            id: customerGrid,
+            namespace: WISHLIST_METAFIELD_NAMESPACE,
+            key: WISHLIST_METAFIELD_KEY,
+        }
+    });
+
+    const data = (await response.json()) as {
+        data?: {
+            customer?: {
+                metafield?: {
+                    value?: string | null,
+                } | null,
+            } | null,
+        };
+        errors?: Array<{ message: string }>;
+    };
+
+    if(data?.errors?.length) {
+        throw new Error(data.errors.map((e) => e.message).join("; "));
+    }
+
+    return parseWishlistItems(data.data?.customer?.metafield?.value);
+}
+
+async function saveCustomerWishlist(
+    admin: AdminGraphqlClient,
+    customerGrid: string,
+    items: string[],
+): Promise<string[]> {
+    const mutation = `#graphql
+        mutation SetCustomerWishlist($metafields: [MetafieldsSetInput!]!) {
+            metafieldsSet(metafields: $metafields) {
+                metafields {
+                    id
+                    value
+                }
+                userErrors {
+                    field
+                    message
+                }
+            }
+        }
+    `;
+
+    const response = await admin.graphql(mutation, {
+        variables: {
+            metafields: {
+                ownerId:customerGrid,
+                namespace: WISHLIST_METAFIELD_NAMESPACE,
+                key: WISHLIST_METAFIELD_KEY,
+                type: "json",
+                value: JSON.stringify(items),
+            }
+        }
+    });
+
+    const data = (await response.json()) as {
+        data?: {
+            metafieldsSet?: {
+                userErrors?: Array<{ field?: string[] | null; message: string}>,
+            } | null,
+        };
+        errors?: Array<{ message: string }>;
+    };
+
+    if(data?.errors?.length) {
+        throw new Error(data.errors.map((e) => e.message).join("; "));
+    }
+
+    const userErrors = data?.data?.metafieldsSet?.userErrors ?? [];
+
+    if (userErrors.length > 0) {
+        throw new Error(data.errors?.map((e) => e.message).join("; "));
+    }
+
+    return items;
+}
+
+export async function loader({ request }: Route.LoaderArgs) {
+    const { shop, customerId } = await getWishlistContext(request);
+
+    if (!shop || !customerId) {
+        const payload: WishlistGetResponse = {
+            hasErrors: false,
+            items: [],
+            isAuthenticated: false,
+        }
+
+        return Response.json(payload);
+    }
+
+    try {
+        const admin = await getAdminClient(shop);
+        const items = await fetchCustomerWishlist(admin, toCustomerGrid(customerId));
+
+        const payload: WishlistGetResponse = {
+            hasErrors: false,
+            items,
+            isAuthenticated: true,
+        }
+
+        return Response.json(payload);
+    } catch(error) {
+        const errorPayload: WishlistErrorResponse = {
+            hasErrors: true,
+            errorMessage: error instanceof Error ? error.message : "Failed to load wishlist",
+        };
+
+        return Response.json(errorPayload, { status: 500 });
+    }
+}
+
+export async function action({ request }: Route.ActionArgs) {
+    if (request.method !== 'POST') {
+        const errorPayload: WishlistErrorResponse = {
+            hasErrors: true,
+            errorMessage: 'Method not allowed'
+        };
+
+        return Response.json(errorPayload, { status: 405 });
+    }
+
+    const { shop, customerId } = await getWishlistContext(request);
+
+    if (!shop || !customerId) {
+        const errorPayload: WishlistErrorResponse = {
+            hasErrors: true,
+            errorMessage: 'Customer must be logged in to save Wishlist metafield',
+        }
+
+        return Response.json(errorPayload, { status: 401 });
+    }
+
+    let body: Partial<WishlistActionPayload>;
+
+    try {
+        body = await request.json();
+    } catch(error) {
+        const errorPayload: WishlistErrorResponse = {
+            hasErrors: true,
+            errorMessage: error instanceof Error ? error.message : 'Invalid JSON body',
+        }
+
+        return Response.json(errorPayload, { status: 400 });
+    }
+
+    const productId = body.productId?.toString().trim();
+
+    if (!productId) {
+        const errorPayload: WishlistErrorResponse = {
+            hasErrors: true,
+            errorMessage: 'ProductId is required',
+        }
+
+        return Response.json(errorPayload, { status: 400 });
+    }
+
+    try {
+        const admin = await getAdminClient(shop);
+        const customerGrid = toCustomerGrid(customerId);
+        const currentItems = new Set(await fetchCustomerWishlist(admin, customerGrid));
+        const mode = body?.action ?? 'toggle';
+
+        let liked: boolean;
+
+        switch(mode) {
+            case 'add':
+                currentItems.add(productId);
+                liked = true;
+                break;
+            case 'remove':
+                currentItems.delete(productId);
+                liked = false;
+                break;
+            case 'toggle':
+            default:
+                if (currentItems.has(productId)) {
+                    currentItems.delete(productId);
+                    liked = false;
+                } else {
+                    currentItems.add(productId);
+                    liked = true;
+                }
+                break;
+        }
+
+        const updatedItems = await saveCustomerWishlist(
+            admin,
+            customerGrid,
+            Array.from(currentItems)
+        );
+
+        const successPayload: WishlistMutationResponse = {
+            hasErrors: false,
+            productId,
+            liked,
+            allItems: updatedItems,
+        };
+
+        return Response.json(successPayload);
+    } catch(error) {
+        const errorPayload: WishlistErrorResponse = {
+            hasErrors: true,
+            errorMessage: error instanceof Error ? error.message : "Failed to update wishlist",
+        };
+
+        return Response.json(errorPayload, { status: 500 });
+    }
+}

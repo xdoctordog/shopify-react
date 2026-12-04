@@ -1,0 +1,110 @@
+
+{% assign mounts_col = nil %}
+{% assign diamonds_col = nil %}
+
+{% for col in block.settings.builder_collections %}
+  {% if forloop.index0 == 0 %}{% assign mounts_col = col %}{% endif %}
+  {% if forloop.index0 == 1 %}{% assign diamonds_col = col %}{% endif %}
+{% endfor %}
+
+{% if mounts_col == blank %}{% assign mounts_col = collections['mount-collection'] %}{% endif %}
+{% if diamonds_col == blank %}{% assign diamonds_col = collections['diamonds-collection'] %}{% endif %}
+
+<div
+  class="rb-react-root"
+  data-block-id="{{ block.id }}"
+  data-heading="{{ block.settings.heading | escape }}"
+></div>
+
+<script type="application/json" id="ring-builder-data-{{ block.id }}">
+{
+  "currency": {{ cart.currency.iso_code | json }},
+  "mounts": [
+    {% for product in mounts_col.products %}
+      {% assign shapes = product.metafields.custom.supported_shapes.value %}
+      {
+        "id": {{ product.id | json }},
+        "title": {{ product.title | json }},
+        "image": {% if product.featured_image %}{{ product.featured_image | image_url: width: 600 | json }}{% else %}null{% endif %},
+        "supportedShapes": {% if shapes != blank %}{{ shapes | json }}{% else %}[]{% endif %},
+        "variants": [
+          {% for v in product.variants %}
+            {
+              "id": {{ v.id | json }},
+              "title": {{ v.title | json }},
+              "price": {{ v.price | json }},
+              "available": {{ v.available | json }}
+            }{% unless forloop.last %},{% endunless %}
+          {% endfor %}
+        ]
+      }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ],
+  "diamonds": [
+    {% for product in diamonds_col.products %}
+      {% assign diamond_variant = product.selected_or_first_available_variant %}
+      {
+        "id": {{ product.id | json }},
+        "title": {{ product.title | json }},
+        "image": {% if product.featured_image %}{{ product.featured_image | image_url: width: 600 | json }}{% else %}null{% endif %},
+        "shape": {{ product.metafields.custom.diamond_shape.value | json }},
+        "carat": {{ product.metafields.custom.carat.value | json }},
+        "clarity": {{ product.metafields.custom.clarity.value | json }},
+        "variantId": {{ diamond_variant.id | json }},
+        "price": {{ diamond_variant.price | json }},
+        "available": {{ diamond_variant.available | json }}
+      }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+</script>
+
+<style>
+  .rb-wrap { max-width: 1100px; margin: 24px auto; padding: 20px; font-family: inherit; }
+  .rb-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .rb-steps { display: flex; gap: 8px; }
+  .rb-step-btn { padding: 10px 16px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; cursor: pointer; font-weight: 500; }
+  .rb-step-btn.active { background: #111827; color: #fff; border-color: #111827; }
+  .rb-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+  @media (max-width: 820px) { .rb-layout { grid-template-columns: 1fr; } }
+  .rb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+  .rb-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+  .rb-card.selected { border-color: #111827; box-shadow: 0 0 0 2px #111827; }
+  .rb-card img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: #fafafa; }
+  .rb-meta { font-size: 13px; color: #6b7280; }
+  .rb-select { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; }
+  .rb-btn { padding: 10px; border: none; border-radius: 8px; background: #111827; color: #fff; cursor: pointer; margin-top: auto; }
+  .rb-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .rb-summary { border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; background: #fafafa; position: sticky; top: 20px; }
+  .rb-summary-item { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; font-size: 14px; }
+  .rb-summary-item img { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; background: #fff; border: 1px solid #eee; }
+  .rb-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin: 14px 0; }
+  .rb-field input { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; }
+  .rb-total { display: flex; justify-content: space-between; font-size: 18px; padding-top: 12px; border-top: 1px solid #e5e7eb; margin-bottom: 14px; }
+  .rb-add-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #111827; color: #fff; font-size: 15px; cursor: pointer; }
+  .rb-add-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .rb-status { font-size: 13px; margin-top: 8px; color: #374151; }
+</style>
+
+<script src="{{ 'ring-builder.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Ring Builder MVP",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build Your Own Ring"
+    },
+    {
+      "type": "collection_list",
+      "id": "builder_collections",
+      "label": "Collections (1st: Ring Mounts, 2nd: Diamonds)",
+      "limit": 2
+    }
+  ]
+}
+{% endschema %}
