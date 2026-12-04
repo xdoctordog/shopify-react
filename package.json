@@ -2,12 +2,12 @@
   "name": "ring-builder",
   "private": true,
   "scripts": {
-    "build": "vite build",
-    "dev": "vite build --watch",
+
+    "build": "react-router build",
+    "dev": "react-router dev",
 
     "build:countdown": "vite build --config vite.countdown.config.js",
     "watch:countdown": "vite build --config vite.countdown.config.js --watch",
-    "build:all": "npm run build && npm run build:countdown",
 
     "build:wishlist": "vite build --config vite.wishlist.config.js",
     "watch:wishlist": "vite build --config vite.wishlist.config.js --watch",
