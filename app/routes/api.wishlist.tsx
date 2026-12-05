@@ -30,6 +30,17 @@ async function getWishlistContext(request: Request) {
         console.error("PRISMA_FAIL:", prismaError);
     }
 
+    const sessions = await prisma.session.findMany({
+        select: {
+            id: true,
+            shop: true,
+            isOnline: true,
+            scope: true,
+            expires: true,
+        },
+    });
+    console.log("DEBUG_SESSIONS:", JSON.stringify(sessions));
+
     try {
         const session = await sessionStorage?.findSessionsByShop("doctordogg.myshopify.com");
     } catch(error) {
