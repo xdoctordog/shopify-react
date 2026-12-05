@@ -20,13 +20,23 @@ type AdminGraphqlClient = {
 }
 
 async function getWishlistContext(request: Request) {
-  const { session } = await authenticate.public.appProxy(request);
-  const url = new URL(request.url);
+    try {
+        const { session } = await authenticate.public.appProxy(request);
+        const url = new URL(request.url);
 
-  const shop = session?.shop ?? url.searchParams.get("shop");
-  const customerId = url.searchParams.get("logged_in_customer_id");
+        const shop = session?.shop ?? url.searchParams.get("shop");
+        const customerId = url.searchParams.get("logged_in_customer_id");
 
-  return { shop, customerId };
+        return { shop, customerId };
+    } catch(error) {
+        console.error('32:', error);
+        console.error("32: getWishlistContext error:", error instanceof Error ? error.stack : error);
+    }
+
+    return {
+        shop: null,
+        customerId: null,
+    };
 }
 
 function toCustomerGrid(customerId: string): string {
