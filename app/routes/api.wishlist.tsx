@@ -100,7 +100,9 @@ async function fetchCustomerWishlist(
     };
 
     if(data?.errors?.length) {
-        throw new Error(data.errors.map((e) => e.message).join("; "));
+        const error = data.errors.map((e) => e.message).join("; ");
+        console.error("104:", error);
+        throw new Error(error);
     }
 
     return parseWishlistItems(data.data?.customer?.metafield?.value);
@@ -110,7 +112,8 @@ async function saveCustomerWishlist(
     admin: AdminGraphqlClient,
     customerGrid: string,
     items: string[],
-): Promise<string[]> {
+): Promise<string[]>
+{
     const mutation = `#graphql
         mutation SetCustomerWishlist($metafields: [MetafieldsSetInput!]!) {
             metafieldsSet(metafields: $metafields) {
@@ -150,7 +153,9 @@ async function saveCustomerWishlist(
     };
 
     if(data?.errors?.length) {
-        throw new Error(data.errors.map((e) => e.message).join("; "));
+        const error = data.errors.map((e) => e.message).join("; ");
+        console.error("104:", error);
+        throw new Error(error);
     }
 
     const userErrors = data?.data?.metafieldsSet?.userErrors ?? [];
@@ -191,6 +196,8 @@ export async function loader({ request }: Route.LoaderArgs) {
             hasErrors: true,
             errorMessage: error instanceof Error ? error.message : "Failed to load wishlist",
         };
+
+        console.error("196:", error);
 
         return Response.json(errorPayload, { status: 500 });
     }
