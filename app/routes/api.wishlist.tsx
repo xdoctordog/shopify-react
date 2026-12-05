@@ -1,7 +1,7 @@
 
 import type { Route } from "./+types/api.wishlist";
 import { authenticate, unauthenticated, sessionStorage } from "../shopify.server";
-import { prisma } from "../db.server";
+import prisma from "../db.server";
 
 import type {
     WishlistActionPayload,
