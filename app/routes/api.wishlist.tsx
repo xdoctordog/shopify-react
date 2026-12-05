@@ -43,6 +43,7 @@ async function getWishlistContext(request: Request) {
 
     try {
         const session = await sessionStorage?.findSessionsByShop("doctordogg.myshopify.com");
+        console.error('46:', session);
     } catch(error) {
         console.error('26:', error);
         console.error("27: getWishlistContext error:", error instanceof Error ? error.stack : error);
@@ -50,14 +51,19 @@ async function getWishlistContext(request: Request) {
 
     try {
         const { session } = await authenticate.public.appProxy(request);
+        console.error('54:', session);
+        console.error('55:', request.url);
         const url = new URL(request.url);
+        console.error('55:', url);
 
         const shop = session?.shop ?? url.searchParams.get("shop");
+        console.error('60:', shop);
         const customerId = url.searchParams.get("logged_in_customer_id");
+        console.error('62:', customerId);
 
         return { shop, customerId };
     } catch(error) {
-        console.error("40: getWishlistContext error:", error instanceof Error ? error.stack : error);
+        console.error("61: getWishlistContext error:", error instanceof Error ? error.stack : error);
 
         if (error instanceof Response) {
             const bodyText = await error.clone().text().catch(() => "");
