@@ -6,6 +6,9 @@
     "build": "react-router build",
     "dev": "react-router dev",
 
+    "build:ring-builder": "vite build --config vite.ring-builder.config.js",
+    "watch:ring-builder": "vite build --config vite.ring-builder.config.js --watch",
+
     "build:countdown": "vite build --config vite.countdown.config.js",
     "watch:countdown": "vite build --config vite.countdown.config.js --watch",
 

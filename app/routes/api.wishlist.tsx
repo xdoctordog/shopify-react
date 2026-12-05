@@ -30,14 +30,14 @@ async function getWishlistContext(request: Request) {
 }
 
 function toCustomerGrid(customerId: string): string {
-    const cleadCustomerId = customerId.trim();
+    const cleanedCustomerId = customerId.trim();
 
-    if (cleadCustomerId.startsWith("gid://shopify/Customer")) {
+    if (cleanedCustomerId.startsWith("gid://shopify/Customer")) {
 
-        return cleadCustomerId;
+        return cleanedCustomerId;
     }
 
-    return `gid://shopify/Customer/${cleadCustomerId}`;
+    return `gid://shopify/Customer/${cleanedCustomerId}`;
 }
 
 function parseWishlistItems(rawValue: string | null | undefined): string[] {
@@ -128,13 +128,15 @@ async function saveCustomerWishlist(
 
     const response = await admin.graphql(mutation, {
         variables: {
-            metafields: {
-                ownerId:customerGrid,
-                namespace: WISHLIST_METAFIELD_NAMESPACE,
-                key: WISHLIST_METAFIELD_KEY,
-                type: "json",
-                value: JSON.stringify(items),
-            }
+            metafields: [
+                {
+                    ownerId: customerGrid,
+                    namespace: WISHLIST_METAFIELD_NAMESPACE,
+                    key: WISHLIST_METAFIELD_KEY,
+                    type: "json",
+                    value: JSON.stringify(items),
+                }
+            ]
         }
     });
 
@@ -154,7 +156,7 @@ async function saveCustomerWishlist(
     const userErrors = data?.data?.metafieldsSet?.userErrors ?? [];
 
     if (userErrors.length > 0) {
-        throw new Error(data.errors?.map((e) => e.message).join("; "));
+        throw new Error(userErrors.map((e) => e.message).join("; "));
     }
 
     return items;

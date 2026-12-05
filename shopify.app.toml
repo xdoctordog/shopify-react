@@ -2,7 +2,7 @@
 
 client_id = "16bb50bd8e41b941dffb60050e06d798"
 name = "ring_builder"
-application_url = "https://957053d81eb2a1.app.lhr.life"
+application_url = "https://b5dff216a9d7df.app.lhr.life"
 embedded = true
 
 [access_scopes]
@@ -71,7 +71,7 @@ api_version = "2026-10"
   query_filter = "product.status:'ACTIVE'"
 
 [auth]
-redirect_urls = [ "https://957053d81eb2a1.app.lhr.life/api/auth" ]
+redirect_urls = [ "https://b5dff216a9d7df.app.lhr.life/api/auth" ]
 
 [build]
 include_config_on_deploy = true

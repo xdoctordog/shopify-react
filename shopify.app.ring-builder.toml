@@ -1,24 +1,25 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "2a755b8a361be8ead793f6fc41aa9389"
+client_id = "c5b76f1fe5a4aa3fe2b205ddf0ae9a1a"
 name = "ring_builder"
-application_url = "https://example.com"
+application_url = "https://shopify-react-m70s.onrender.com"
 embedded = true
-
-[build]
-automatically_update_urls_on_dev = true
-
-[webhooks]
-api_version = "2027-01"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
 scopes = "write_metaobject_definitions,write_metaobjects,write_products,write_app_proxy"
 
-[app_proxy]
-url = '/api/wishlist'
-prefix = 'apps'
-subpath = 'wishlist'
-
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [ "https://shopify-react-m70s.onrender.com/api/auth" ]
+
+[webhooks]
+api_version = "2027-01"
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true
+
+[app_proxy]
+url = "https://shopify-react-m70s.onrender.com/api/wishlist"
+subpath = "wishlist"
+prefix = "apps"

@@ -13,6 +13,7 @@ import React, {
 import type { WishlistState, WishlistAction, WishlistContextValue } from "./wishlist.types.ts";
 
 const WISHLIST_ITEMS_KEY = 'wishlist_items';
+const APPS_WISHLIST_URL = '/apps/wishlist';
 
 const getSnapshot = () => localStorage.getItem(WISHLIST_ITEMS_KEY);
 const subscribe = (callback: () => void) => {
@@ -68,7 +69,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     useLayoutEffect(() => {
         const localItems = externalItemsRaw ? JSON.parse(externalItemsRaw) : [];
 
-        fetch("app/wishlist")
+        fetch(APPS_WISHLIST_URL)
             .then((response) => response.json())
             .then((data) => {
                 if (data.isAuthenticated) {
@@ -97,7 +98,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
         if (stateRef.current.isAuthenticated) {
             try {
-                const response = await fetch("apps/wishlist", {
+                const response = await fetch(APPS_WISHLIST_URL, {
                     method: 'POST',
                     headers: { "Content-Type": "application/json"},
                     body: JSON.stringify({ productId, action: "toggle"}),
