@@ -21,6 +21,13 @@ type AdminGraphqlClient = {
 
 async function getWishlistContext(request: Request) {
     try {
+        const session = await sessionStorage.findSessionsByShop("doctordogg.myshopify.com");
+    } catch(error) {
+        console.error('26:', error);
+        console.error("27: getWishlistContext error:", error instanceof Error ? error.stack : error);
+    }
+
+    try {
         const { session } = await authenticate.public.appProxy(request);
         const url = new URL(request.url);
 
@@ -29,8 +36,8 @@ async function getWishlistContext(request: Request) {
 
         return { shop, customerId };
     } catch(error) {
-        console.error('32:', error);
-        console.error("33: getWishlistContext error:", error instanceof Error ? error.stack : error);
+        console.error('39:', error);
+        console.error("40: getWishlistContext error:", error instanceof Error ? error.stack : error);
 
         if (error instanceof Response) {
             const bodyText = await error.clone().text().catch(() => "");
