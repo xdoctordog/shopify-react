@@ -125,13 +125,18 @@ async function fetchCustomerWishlist(
         }
     `;
 
-    const response = await admin.graphql(query, {
-        variables: {
-            id: customerGrid,
-            namespace: WISHLIST_METAFIELD_NAMESPACE,
-            key: WISHLIST_METAFIELD_KEY,
-        }
-    });
+    try {
+        const response = await admin.graphql(query, {
+            variables: {
+                id: customerGrid,
+                namespace: WISHLIST_METAFIELD_NAMESPACE,
+                key: WISHLIST_METAFIELD_KEY,
+            }
+        });
+    } catch (error: any) {
+        console.error("GRAPHQL_ERRORS_DETAIL:", JSON.stringify(error?.graphQLErrors ?? error, null, 2));
+        throw error;
+    }
 
     const data = (await response.json()) as {
         data?: {
