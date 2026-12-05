@@ -50,6 +50,7 @@ async function getWishlistContext(request: Request) {
     }
 
     try {
+        console.error('>> 53 >>', request);
         const { session } = await authenticate.public.appProxy(request);
         console.error('54:', session);
         console.error('55:', request.url);
@@ -63,7 +64,7 @@ async function getWishlistContext(request: Request) {
 
         return { shop, customerId };
     } catch(error) {
-        console.error("61: getWishlistContext error:", error instanceof Error ? error.stack : error);
+        console.error("66: getWishlistContext error:", error instanceof Error ? error.stack : error);
 
         if (error instanceof Response) {
             const bodyText = await error.clone().text().catch(() => "");
