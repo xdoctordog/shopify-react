@@ -1,6 +1,7 @@
 
 import type { Route } from "./+types/api.wishlist";
-import { authenticate, unauthenticated } from "../shopify.server";
+import { authenticate, unauthenticated, sessionStorage } from "../shopify.server";
+import { prisma } from "../db.server";
 
 import type {
     WishlistActionPayload,
@@ -20,8 +21,17 @@ type AdminGraphqlClient = {
 }
 
 async function getWishlistContext(request: Request) {
+
     try {
-        const session = await sessionStorage.findSessionsByShop("doctordogg.myshopify.com");
+        await prisma.$queryRaw`SELECT 1`;
+        const sessionsCount = await prisma.session.count();
+        console.log("PRISMA_OK, sessionsCount:", sessionsCount);
+    } catch (prismaError) {
+        console.error("PRISMA_FAIL:", prismaError);
+    }
+
+    try {
+        const session = await sessionStorage?.findSessionsByShop("doctordogg.myshopify.com");
     } catch(error) {
         console.error('26:', error);
         console.error("27: getWishlistContext error:", error instanceof Error ? error.stack : error);
