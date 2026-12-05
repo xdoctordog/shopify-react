@@ -30,7 +30,14 @@ async function getWishlistContext(request: Request) {
         return { shop, customerId };
     } catch(error) {
         console.error('32:', error);
-        console.error("32: getWishlistContext error:", error instanceof Error ? error.stack : error);
+        console.error("33: getWishlistContext error:", error instanceof Error ? error.stack : error);
+
+        if (error instanceof Response) {
+            const bodyText = await error.clone().text().catch(() => "");
+            console.error("getWishlistContext Response error:", error.status, error.statusText, bodyText);
+        } else {
+            console.error("getWishlistContext error:", error);
+        }
     }
 
     return {
