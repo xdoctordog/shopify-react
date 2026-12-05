@@ -57,7 +57,6 @@ async function getWishlistContext(request: Request) {
 
         return { shop, customerId };
     } catch(error) {
-        console.error('39:', error);
         console.error("40: getWishlistContext error:", error instanceof Error ? error.stack : error);
 
         if (error instanceof Response) {
@@ -125,8 +124,9 @@ async function fetchCustomerWishlist(
         }
     `;
 
+    let response;
     try {
-        const response = await admin.graphql(query, {
+        response = await admin.graphql(query, {
             variables: {
                 id: customerGrid,
                 namespace: WISHLIST_METAFIELD_NAMESPACE,
