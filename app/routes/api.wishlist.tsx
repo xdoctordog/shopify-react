@@ -43,34 +43,34 @@ async function getWishlistContext(request: Request) {
 
     try {
         const session = await sessionStorage?.findSessionsByShop("doctordogg.myshopify.com");
-        console.error('46:', session);
+        console.error('46:', session);// +
     } catch(error) {
-        console.error('26:', error);
-        console.error("27: getWishlistContext error:", error instanceof Error ? error.stack : error);
+        console.error('48:', error);
+        console.error("49: getWishlistContext error:", error instanceof Error ? error.stack : error);
     }
 
     try {
         console.error('>> 53 >>', request);
         const { session } = await authenticate.public.appProxy(request);
-        console.error('54:', session);
-        console.error('55:', request.url);
+        console.error('54:', session);// +
+        console.error('56:', request.url);
         const url = new URL(request.url);
-        console.error('55:', url);
+        console.error('58:', url);// +
 
         const shop = session?.shop ?? url.searchParams.get("shop");
-        console.error('60:', shop);
+        console.error('61:', shop);// +
         const customerId = url.searchParams.get("logged_in_customer_id");
-        console.error('62:', customerId);
+        console.error('63:', customerId);// +
 
         return { shop, customerId };
     } catch(error) {
-        console.error("66: getWishlistContext error:", error instanceof Error ? error.stack : error);
+        console.error("67: getWishlistContext error:", error instanceof Error ? error.stack : error);
 
         if (error instanceof Response) {
             const bodyText = await error.clone().text().catch(() => "");
-            console.error("getWishlistContext Response error:", error.status, error.statusText, bodyText);
+            console.error("71: getWishlistContext Response error:", error.status, error.statusText, bodyText);
         } else {
-            console.error("getWishlistContext error:", error);
+            console.error("73: getWishlistContext error:", error);
         }
     }
 
@@ -141,7 +141,7 @@ async function fetchCustomerWishlist(
             }
         });
     } catch (error: any) {
-        console.error("GRAPHQL_ERRORS_DETAIL:", JSON.stringify(error?.graphQLErrors ?? error, null, 2));
+        console.error("144: GRAPHQL_ERRORS_DETAIL:", JSON.stringify(error?.graphQLErrors ?? error, null, 2));
         throw error;
     }
 
@@ -158,7 +158,7 @@ async function fetchCustomerWishlist(
 
     if(data?.errors?.length) {
         const error = data.errors.map((e) => e.message).join("; ");
-        console.error("104:", error);
+        console.error("161:", error);
         throw new Error(error);
     }
 
@@ -211,7 +211,7 @@ async function saveCustomerWishlist(
 
     if(data?.errors?.length) {
         const error = data.errors.map((e) => e.message).join("; ");
-        console.error("104:", error);
+        console.error("214:", error);
         throw new Error(error);
     }
 
@@ -254,7 +254,7 @@ export async function loader({ request }: Route.LoaderArgs) {
             errorMessage: error instanceof Error ? error.message : "Failed to load wishlist",
         };
 
-        console.error("196:", error);
+        console.error("257 loader error:", error);
 
         return Response.json(errorPayload, { status: 500 });
     }
