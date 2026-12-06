@@ -9,7 +9,7 @@ export type WishlistAction =
     | { type: "INIT"; payload: { items: string[], isAuthenticated: boolean }}
     | { type: "TOGGLE_OPTIMISTIC"; payload: string }
     | { type: "SET_LOADING"; payload: boolean }
-    | { type: "REVERT"; payload: boolean };
+    | { type: "REVERT"; payload: string };
 
 export interface WishlistContextValue {
     items: string[];

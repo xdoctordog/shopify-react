@@ -50,7 +50,7 @@ async function getWishlistContext(request: Request) {
     }
 
     try {
-        console.error('>> 53 >>', request);
+        console.error('>> 53 >>', request);// +
         const { session } = await authenticate.public.appProxy(request);
         console.error('54:', session);// +
         console.error('56:', request.url);
