@@ -65,7 +65,8 @@ async function getWishlistContext(request: Request) {
         return { shop, customerId };
     } catch(error) {
         console.error("67: getWishlistContext error:", error instanceof Error ? error.stack : error);
-
+        console.error("68: error?.cause:", error?.cause);
+        console.error('69: error?.headers: ', JSON.stringify(Object.fromEntries(error?.headers ?? [])));
         if (error instanceof Response) {
             const bodyText = await error.clone().text().catch(() => "");
             console.error("71: getWishlistContext Response error:", error.status, error.statusText, bodyText);
