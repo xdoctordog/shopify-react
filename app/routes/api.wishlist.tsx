@@ -228,13 +228,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     const { shop, customerId } = await getWishlistContext(request);
 
     if (!shop || !customerId) {
-        const payload: WishlistGetResponse = {
-            hasErrors: false,
-            items: [],
-            isAuthenticated: false,
+        const errorPayload: WishlistErrorResponse = {
+            hasErrors: true,
+            errorMessage: 'shop:[' + shop + '], customerId:[' + customerId + ']',
         }
 
-        return Response.json(payload);
+        return Response.json(errorPayload);
     }
 
     try {
