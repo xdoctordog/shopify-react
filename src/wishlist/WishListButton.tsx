@@ -24,7 +24,8 @@ export function WishListButton({ productId }: WishlistButtonProps) {
             aria-pressed={liked}
             aria-describedby={`wishlist-desc-${ uniqueId }`}
             title={ liked ? 'Remove from wishlist' : 'Add to wishlist'}
-            aria-label="Add To WishList">
+            aria-label={liked ? "Remove from WishList" : "Add To WishList"}
+            >
                 <span id={`wishlist-desc-${ uniqueId }`} className="sr-only">
                     { liked ? 'Remove from wishlist' : 'Add to wishlist'}
                 </span>

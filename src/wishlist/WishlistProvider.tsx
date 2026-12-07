@@ -5,6 +5,7 @@ import React, {
     useMemo,
     useCallback,
     useRef,
+    useEffect,
     useLayoutEffect,
     useSyncExternalStore,
     ReactNode,
@@ -83,7 +84,16 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
             })
     }, []);
 
-    stateRef.current = state;
+    useEffect(() => {
+        stateRef.current = state;
+    }, [state]);
+
+    useEffect(() => {
+        if (!state.isAuthenticated && !state.isLoading && externalItemsRaw) {
+            const items = JSON.parse(externalItemsRaw);
+            dispatch({ type: 'INIT', payload: { items, isAuthenticated: false } });
+        }
+    }, [externalItemsRaw, state.isAuthenticated, state.isLoading]);
 
     const toggleWishlist = useCallback(async (productId: string) => {
         dispatch({ type: 'TOGGLE_OPTIMISTIC', payload: productId});
