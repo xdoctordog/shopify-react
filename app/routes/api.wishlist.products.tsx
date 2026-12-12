@@ -148,7 +148,7 @@ export async function action({ request }: Route.ActionArgs) {
       return Response.json(
         {
           hasErrors: true,
-          error: err instanceof Error ? err.message : "Failed to fetch products from Shopify: " + errorMessage,
+          error: err instanceof Error ? err.message : errorMessage,
         },
         { status: 201 }
       );
@@ -160,7 +160,7 @@ export async function action({ request }: Route.ActionArgs) {
       return Response.json(
         {
           hasErrors: true,
-          error: error instanceof Error ? error.message : "Failed to fetch products from Shopify: " + errorMessage,
+          error: error instanceof Error ? error.message : errorMessage,
         },
         { status: 200 }
       );
