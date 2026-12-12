@@ -142,24 +142,25 @@ export async function action({ request }: Route.ActionArgs) {
       });
 
     } catch (err) {
-      console.error("🔴 [Wishlist Products API] Catch block error:");
-      console.error(err); // This will output the full stack trace to the Render logs
+      console.error("🔴 [Wishlist Products API] Catch block error:", err);
+      const errorMessage = 'Error Status: ' + err?.status + ' | Error Status Text: ' + err?.statusText;
 
       return Response.json(
         {
           hasErrors: true,
-          error: err instanceof Error ? err.message : "Failed to fetch products from Shopify"
+          error: err instanceof Error ? err.message : "Failed to fetch products from Shopify: " + errorMessage,
         },
         { status: 201 }
       );
     }
   } catch(error) {
       console.error("🔴 152: [Wishlist Products API] Catch block error:", error);
+      const errorMessage = 'Error Status: ' + error?.status + ' | Error Status Text: ' + error?.statusText;
 
       return Response.json(
         {
           hasErrors: true,
-          error: error instanceof Error ? error.message : "Failed to fetch products from Shopify"
+          error: error instanceof Error ? error.message : "Failed to fetch products from Shopify: " + errorMessage,
         },
         { status: 200 }
       );
