@@ -18,7 +18,9 @@ document.body.appendChild(appDiv);
 
 const productMounts = Array.from(productCards).map((productCard) => {
   const productId = productCard.dataset.productId;
-  if (!productId || productCard.classList.contains('wishlist-mount')) return null;
+  if (!productId || productCard.classList.contains('wishlist-mount')) {
+    return null;
+  }
 
   //productCard.style.position = 'relative';
   productCard.classList.add('wishlist-mount');

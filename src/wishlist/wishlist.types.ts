@@ -6,7 +6,9 @@ export interface WishlistState {
 }
 
 export type WishlistAction =
-    | { type: "INIT"; payload: { items: string[], isAuthenticated: boolean }}
+    | { type: "HYDRATE_LOCAL"; payload: { items: string[] } }
+    | { type: "SYNCED_WITH_SERVER"; payload: { items: string[]; isAuthenticated: boolean } }
+    | { type: "SYNCED_WITH_LOCALSTORAGE"; payload: { items: string[] } }
     | { type: "TOGGLE_OPTIMISTIC"; payload: string }
     | { type: "SET_LOADING"; payload: boolean }
     | { type: "REVERT"; payload: string };
