@@ -149,7 +149,7 @@ export async function action({ request }: Route.ActionArgs) {
       );
     }
   } catch(error) {
-      console.error("🔴 152: [Wishlist Products API] Catch block error:");
+      console.error("🔴 152: [Wishlist Products API] Catch block error:", error);
       console.error(error);
 
       throw error;
