@@ -26,125 +26,133 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   // 1. Authenticate via App Proxy
-  const { session } = await authenticate.public.appProxy(request);
-  const url = new URL(request.url);
-
-  const urlShop = url.searchParams.get("shop");
-  console.log(`🔵 session?.shop: [${session?.shop}]`);
-  console.log(`🔵 urlShop: [${urlShop}]`);
-
-  const shop = session?.shop ?? url.searchParams.get("shop");
-
-  if (!shop) {
-    console.error("🔴 [Wishlist Products API] Missing shop domain.");
-    return Response.json({ hasErrors: true, error: "Missing shop domain" }, { status: 400 });
-  }
-
-  console.log(`🔵 [Wishlist Products API] Authenticated for shop: ${shop}`);
-
-  // 2. Parse the input payload (array of IDs)
-  let body: Partial<ProductsActionPayload>;
+  console.error('🟢 [Wishlist Products API]: request:', request);
   try {
-    body = await request.json();
-  } catch (err) {
-    console.error("🔴 [Wishlist Products API] Invalid JSON body:", err);
-    return Response.json({ hasErrors: true, error: "Invalid JSON body" }, { status: 400 });
-  }
+    const { session } = await authenticate.public.appProxy(request);
+    const url = new URL(request.url);
 
-  const rawIds = body.ids;
+    const urlShop = url.searchParams.get("shop");
+    console.log(`🔵 session?.shop: [${session?.shop}]`);
+    console.log(`🔵 urlShop: [${urlShop}]`);
 
-  if (!Array.isArray(rawIds) || rawIds.length === 0) {
-    console.log("🔵 [Wishlist Products API] Empty or invalid IDs array. Returning empty list.");
-    return Response.json({ hasErrors: false, products: [] });
-  }
+    const shop = session?.shop ?? url.searchParams.get("shop");
 
-  console.log(`🔵 [Wishlist Products API] Received ${rawIds.length} IDs:`, rawIds);
+    if (!shop) {
+      console.error("🔴 [Wishlist Products API] Missing shop domain.");
+      return Response.json({ hasErrors: true, error: "Missing shop domain" }, { status: 400 });
+    }
 
-  // 3. Convert plain IDs to Shopify GID format
-  // (e.g., "12345" becomes "gid://shopify/Product/12345")
-  const gids = rawIds.map((id) => `gid://shopify/Product/${id}`);
-  console.log("🔵 [Wishlist Products API] Converted to GIDs:", gids);
+    console.log(`🔵 [Wishlist Products API] Authenticated for shop: ${shop}`);
 
-  try {
-    // 4. Get the Admin API client
-    const { admin } = await unauthenticated.admin(shop);
+    // 2. Parse the input payload (array of IDs)
+    let body: Partial<ProductsActionPayload>;
+    try {
+      body = await request.json();
+    } catch (err) {
+      console.error("🔴 [Wishlist Products API] Invalid JSON body:", err);
+      return Response.json({ hasErrors: true, error: "Invalid JSON body" }, { status: 400 });
+    }
 
-    // 5. Execute the GraphQL query using nodes(ids:) to fetch data in a single batch
-    const query = `#graphql
-      query getWishlistProducts($ids: [ID!]!) {
-        nodes(ids: $ids) {
-          ... on Product {
-            id
-            title
-            handle
-            featuredImage {
-              url
-              altText
-            }
-            priceRangeV2 {
-              minVariantPrice {
-                amount
-                currencyCode
+    const rawIds = body.ids;
+
+    if (!Array.isArray(rawIds) || rawIds.length === 0) {
+      console.log("🔵 [Wishlist Products API] Empty or invalid IDs array. Returning empty list.");
+      return Response.json({ hasErrors: false, products: [] });
+    }
+
+    console.log(`🔵 [Wishlist Products API] Received ${rawIds.length} IDs:`, rawIds);
+
+    // 3. Convert plain IDs to Shopify GID format
+    // (e.g., "12345" becomes "gid://shopify/Product/12345")
+    const gids = rawIds.map((id) => `gid://shopify/Product/${id}`);
+    console.log("🔵 [Wishlist Products API] Converted to GIDs:", gids);
+
+    try {
+      // 4. Get the Admin API client
+      const { admin } = await unauthenticated.admin(shop);
+
+      // 5. Execute the GraphQL query using nodes(ids:) to fetch data in a single batch
+      const query = `#graphql
+        query getWishlistProducts($ids: [ID!]!) {
+          nodes(ids: $ids) {
+            ... on Product {
+              id
+              title
+              handle
+              featuredImage {
+                url
+                altText
+              }
+              priceRangeV2 {
+                minVariantPrice {
+                  amount
+                  currencyCode
+                }
               }
             }
           }
         }
+      `;
+
+      console.log("🔵 [Wishlist Products API] Sending GraphQL request to Shopify...");
+
+      const response = await admin.graphql(query, {
+        variables: { ids: gids },
+      });
+
+      const data = (await response.json()) as {
+        data?: { nodes?: Array<any | null> };
+        errors?: Array<{ message: string }>;
+      };
+
+      // 6. Handle GraphQL errors
+      if (data.errors?.length) {
+        console.error("🔴 [Wishlist Products API] GraphQL Errors:", JSON.stringify(data.errors, null, 2));
+        throw new Error(data.errors.map((e) => e.message).join("; "));
       }
-    `;
 
-    console.log("🔵 [Wishlist Products API] Sending GraphQL request to Shopify...");
+      // 7. Handle successful response
+      // The nodes array may contain nulls if a product was deleted (but its ID remains in the wishlist)
+      const rawNodes = data.data?.nodes ?? [];
 
-    const response = await admin.graphql(query, {
-      variables: { ids: gids },
-    });
+      console.log(`🔵 [Wishlist Products API] Received ${rawNodes.length} nodes from Shopify.`);
 
-    const data = (await response.json()) as {
-      data?: { nodes?: Array<any | null> };
-      errors?: Array<{ message: string }>;
-    };
+      const products: WishlistProduct[] = rawNodes
+        .filter((productNode): productNode is NonNullable<typeof productNode> => productNode !== null) // Filter out deleted products
+        .map((productNode) => ({
+          id: productNode.id,
+          title: productNode.title,
+          handle: productNode.handle,
+          imageUrl: productNode.featuredImage?.url ?? null,
+          imageAlt: productNode.featuredImage?.altText ?? null,
+          price: productNode.priceRangeV2?.minVariantPrice?.amount ?? "0.00",
+          currencyCode: productNode.priceRangeV2?.minVariantPrice?.currencyCode ?? "USD",
+        }));
 
-    // 6. Handle GraphQL errors
-    if (data.errors?.length) {
-      console.error("🔴 [Wishlist Products API] GraphQL Errors:", JSON.stringify(data.errors, null, 2));
-      throw new Error(data.errors.map((e) => e.message).join("; "));
+      console.log(`🟢 [Wishlist Products API] Successfully mapped ${products.length} active products.`);
+
+      return Response.json({
+        hasErrors: false,
+        products,
+      });
+
+    } catch (err) {
+      console.error("🔴 [Wishlist Products API] Catch block error:");
+      console.error(err); // This will output the full stack trace to the Render logs
+
+      return Response.json(
+        {
+          hasErrors: true,
+          error: err instanceof Error ? err.message : "Failed to fetch products from Shopify"
+        },
+        { status: 500 }
+      );
     }
+  } catch(error) {
+      console.error("🔴 152: [Wishlist Products API] Catch block error:");
+      console.error(error);
 
-    // 7. Handle successful response
-    // The nodes array may contain nulls if a product was deleted (but its ID remains in the wishlist)
-    const rawNodes = data.data?.nodes ?? [];
-
-    console.log(`🔵 [Wishlist Products API] Received ${rawNodes.length} nodes from Shopify.`);
-
-    const products: WishlistProduct[] = rawNodes
-      .filter((productNode): productNode is NonNullable<typeof productNode> => productNode !== null) // Filter out deleted products
-      .map((productNode) => ({
-        id: productNode.id,
-        title: productNode.title,
-        handle: productNode.handle,
-        imageUrl: productNode.featuredImage?.url ?? null,
-        imageAlt: productNode.featuredImage?.altText ?? null,
-        price: productNode.priceRangeV2?.minVariantPrice?.amount ?? "0.00",
-        currencyCode: productNode.priceRangeV2?.minVariantPrice?.currencyCode ?? "USD",
-      }));
-
-    console.log(`🟢 [Wishlist Products API] Successfully mapped ${products.length} active products.`);
-
-    return Response.json({
-      hasErrors: false,
-      products,
-    });
-
-  } catch (err) {
-    console.error("🔴 [Wishlist Products API] Catch block error:");
-    console.error(err); // This will output the full stack trace to the Render logs
-
-    return Response.json(
-      {
-        hasErrors: true,
-        error: err instanceof Error ? err.message : "Failed to fetch products from Shopify"
-      },
-      { status: 500 }
-    );
+      throw error;
   }
 }
 
