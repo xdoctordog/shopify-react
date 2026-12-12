@@ -152,7 +152,13 @@ export async function action({ request }: Route.ActionArgs) {
       console.error("🔴 152: [Wishlist Products API] Catch block error:", error);
       console.error(error);
 
-      throw error;
+      return Response.json(
+        {
+          hasErrors: true,
+          error: error instanceof Error ? error.message : "Failed to fetch products from Shopify"
+        },
+        { status: 500 }
+      );
   }
 }
 
