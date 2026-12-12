@@ -157,7 +157,7 @@ export async function action({ request }: Route.ActionArgs) {
           hasErrors: true,
           error: error instanceof Error ? error.message : "Failed to fetch products from Shopify"
         },
-        { status: 500 }
+        { status: 510 }
       );
   }
 }
