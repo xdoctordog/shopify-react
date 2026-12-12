@@ -228,12 +228,12 @@ async function saveCustomerWishlist(
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-    const { shop, customerId } = await getWishlistContext(request);
+    const { shop, customerId, errorMessage } = await getWishlistContext(request);
 
     if (!shop || !customerId) {
         const errorPayload: WishlistErrorResponse = {
             hasErrors: true,
-            errorMessage: 'shop:[' + shop + '], customerId:[' + customerId + ']',
+            errorMessage: errorMessage,
         }
 
         return Response.json(errorPayload);
