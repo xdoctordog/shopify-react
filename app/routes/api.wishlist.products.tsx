@@ -29,13 +29,18 @@ export async function action({ request }: Route.ActionArgs) {
   console.error('🟢 [Wishlist Products API]: request:', request);
   try {
     const { session } = await authenticate.public.appProxy(request);
+    console.error('🔵 32: [Wishlist Products API] session: ', session);
+
     const url = new URL(request.url);
+    console.error('🔵 35: [Wishlist Products API] url: ', url);
 
     const urlShop = url.searchParams.get("shop");
+    console.error('🔵 38: [Wishlist Products API] urlShop: ', urlShop);
     console.log(`🔵 session?.shop: [${session?.shop}]`);
     console.log(`🔵 urlShop: [${urlShop}]`);
 
     const shop = session?.shop ?? url.searchParams.get("shop");
+    console.error('🔵 43: [Wishlist Products API] shop: ', shop);
 
     if (!shop) {
       console.error("🔴 [Wishlist Products API] Missing shop domain.");
@@ -150,7 +155,6 @@ export async function action({ request }: Route.ActionArgs) {
     }
   } catch(error) {
       console.error("🔴 152: [Wishlist Products API] Catch block error:", error);
-      console.error(error);
 
       return Response.json(
         {
