@@ -1,6 +1,7 @@
 
 import type { Route } from "./+types/api.wishlist";
 import { authenticate, unauthenticated, sessionStorage } from "../shopify.server";
+
 import prisma from "../db.server";
 
 import type {
@@ -52,13 +53,17 @@ async function getWishlistContext(request: Request) {
     let errorMessage: string | null = null;
     try {
         console.error('>> 53 >>', request);// +
-        const { session } = await authenticate.public.appProxy(request);
-        console.error('54:', session);// +
+
+        // https://shopify-react-m70s.onrender.com/auth?shop=doctordogg.myshopify.com
+        //const { session } = await authenticate.public.appProxy(request);
+
         console.error('56:', request.url);
         const url = new URL(request.url);
         console.error('58:', url);// +
 
-        const shop = session?.shop ?? url.searchParams.get("shop");
+        // session.shop
+        const shop = url.searchParams.get("shop");
+
         console.error('61:', shop);// +
         const customerId = url.searchParams.get("logged_in_customer_id");
         console.error('63:', customerId);// +

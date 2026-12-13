@@ -28,18 +28,19 @@ export async function action({ request }: Route.ActionArgs) {
   // 1. Authenticate via App Proxy
   console.error('🟢 [Wishlist Products API]: request:', request);
   try {
-    const { session } = await authenticate.public.appProxy(request);
-    console.error('🔵 32: [Wishlist Products API] session: ', session);
+
+    // https://shopify-react-m70s.onrender.com/auth?shop=doctordogg.myshopify.com
+    // const { session } = await authenticate.public.appProxy(request);
 
     const url = new URL(request.url);
     console.error('🔵 35: [Wishlist Products API] url: ', url);
 
     const urlShop = url.searchParams.get("shop");
     console.error('🔵 38: [Wishlist Products API] urlShop: ', urlShop);
-    console.log(`🔵 session?.shop: [${session?.shop}]`);
     console.log(`🔵 urlShop: [${urlShop}]`);
 
-    const shop = session?.shop ?? url.searchParams.get("shop");
+    // session.shop
+    const shop = url.searchParams.get("shop");
     console.error('🔵 43: [Wishlist Products API] shop: ', shop);
 
     if (!shop) {
