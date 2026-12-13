@@ -52,19 +52,20 @@ async function getWishlistContext(request: Request) {
 
     let errorMessage: string | null = null;
     try {
-        console.error('>> 53 >>', request);// +
+        console.error('🟢 [Wishlist API]: 53: request: ', request);// +
 
         // https://shopify-react-m70s.onrender.com/auth?shop=doctordogg.myshopify.com
-        //const { session } = await authenticate.public.appProxy(request);
+        const { session } = await authenticate.public.appProxy(request);
 
         console.error('56:', request.url);
         const url = new URL(request.url);
         console.error('58:', url);// +
 
         // session.shop
-        const shop = url.searchParams.get("shop");
+        const shop = session?.shop ?? url.searchParams.get("shop");
 
-        console.error('61:', shop);// +
+        console.error('🟢 [Wishlist API]: 61: shop: ', shop);// +
+
         const customerId = url.searchParams.get("logged_in_customer_id");
         console.error('63:', customerId);// +
 

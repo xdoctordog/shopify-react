@@ -30,7 +30,7 @@ export async function action({ request }: Route.ActionArgs) {
   try {
 
     // https://shopify-react-m70s.onrender.com/auth?shop=doctordogg.myshopify.com
-    // const { session } = await authenticate.public.appProxy(request);
+    const { session } = await authenticate.public.appProxy(request);
 
     const url = new URL(request.url);
     console.error('🔵 35: [Wishlist Products API] url: ', url);
@@ -40,7 +40,7 @@ export async function action({ request }: Route.ActionArgs) {
     console.log(`🔵 urlShop: [${urlShop}]`);
 
     // session.shop
-    const shop = url.searchParams.get("shop");
+    const shop = session?.shop ?? url.searchParams.get("shop");
     console.error('🔵 43: [Wishlist Products API] shop: ', shop);
 
     if (!shop) {
