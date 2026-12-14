@@ -19,3 +19,13 @@ export interface WishlistContextValue {
     toggleWishlist: (productId: string) => Promise<void>;
     isLiked: (productId: string) => boolean;
 }
+
+export interface WishlistProduct {
+    id: string;
+    title: string;
+    handle: string;
+    imageUrl: string | null;
+    imageAlt: string | null;
+    price: string;
+    currencyCode: string;
+}

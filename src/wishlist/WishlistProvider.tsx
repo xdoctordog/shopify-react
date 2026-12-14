@@ -29,6 +29,18 @@ const initialState: WishlistState = {
     isAuthenticated: false,
 };
 
+// Content-based equality check for string arrays.
+// JSON.parse always returns a new array reference even if the content is
+// identical. Object.is() would therefore report a "change" on every render.
+// This helper compares by content, not by reference, so we can skip
+// unnecessary state updates and re-renders.
+function areItemsEqual(a: string[], b: string[]): boolean {
+    if (a.length !== b.length) {
+        return false;
+    }
+    return a.every((id, index) => id === b[index]);
+}
+
 function wishlistReducer(state: WishlistState, action: WishlistAction): WishlistState {
     switch(action.type){
         case 'HYDRATE_LOCAL':
@@ -46,6 +58,9 @@ function wishlistReducer(state: WishlistState, action: WishlistAction): Wishlist
                 isLoading: false,
             };
         case 'SYNCED_WITH_LOCALSTORAGE':
+            if (areItemsEqual(state.items, action.payload.items)) {
+                return state;
+            }
             return {
                 ...state,
                 items: action.payload.items,
@@ -73,16 +88,6 @@ function wishlistReducer(state: WishlistState, action: WishlistAction): Wishlist
 };
 
 export const WishlistContext = createContext<WishlistContextValue | null>(null);
-
-/*
-async function handleToggleWishlistLogic(
-    productId: string,
-    dispatch: React.Dispatch<WishlistAction>,
-    isAuthenticated: boolean
-) {
-
-}
-*/
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
     const [state, dispatch] = useReducer(wishlistReducer, initialState);
@@ -123,39 +128,44 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     }, []);
 
     useEffect(() => {
-        if (!state.isLoading && !state.isAuthenticated) {
-            window.localStorage.setItem(WISHLIST_ITEMS_KEY, JSON.stringify(state.items));
+        if (state.isLoading) {
+            return;
         }
+
+        const nextRaw = JSON.stringify(state.items);
+        const currentRaw = window.localStorage.getItem(WISHLIST_ITEMS_KEY);
+
+        if (nextRaw === currentRaw) {
+            return;
+        }
+
+        console.log('142: window.localStorage.setItem(): ', nextRaw);
+        window.localStorage.setItem(WISHLIST_ITEMS_KEY, nextRaw);
     }, [state.items, state.isLoading, state.isAuthenticated]);
 
     useEffect(() => {
         /*
-            Listen for changes in localStorage from OTHER browser tabs.
-            We only dispatch an update if ALL of the following conditions are met:
+            1. There is actually data in localStorage (externalItemsRaw).
+            We need this check to avoid running JSON.parse(null) and crashing.
         */
-        if (
-            /*
-                1. The user is a guest (!state.isAuthenticated). For logged-in users,
-                the server (Shopify Metafields) is the single source of truth.
-                Syncing with localStorage here would overwrite cross-device data.
-            */
-            !state.isAuthenticated &&
-            /*
-                2. The initial server fetch is complete (!state.isLoading).
-                This prevents a race condition where a background tab sync
-                overwrites the state right before the primary fetch finishes.
-            */
-            !state.isLoading &&
-            /*
-                3. There is actually data in localStorage (externalItemsRaw).
-                We need this check to avoid running JSON.parse(null) and crashing.
-            */
-            externalItemsRaw
-        ) {
-            const items = JSON.parse(externalItemsRaw);
-            dispatch({ type: 'SYNCED_WITH_LOCALSTORAGE', payload: { items } });
+        if (state.isLoading) {
+            return;
         }
-    }, [externalItemsRaw, state.isAuthenticated, state.isLoading]);
+        /*
+            Listen for changes in localStorage from OTHER browser tabs.
+        */
+        const currentRaw = window.localStorage.getItem(WISHLIST_ITEMS_KEY);
+        if(!currentRaw) {
+            return;
+        }
+        const currentItems = JSON.parse(currentRaw);
+        // Pre-dispatch check — only call dispatch when data differs.
+        if (areItemsEqual(currentItems, state.items)) {
+            return;
+        }
+        console.log('179: SYNCED_WITH_LOCALSTORAGE: ', currentItems);
+        dispatch({ type: 'SYNCED_WITH_LOCALSTORAGE', payload: { items: currentItems } });
+    }, [externalItemsRaw, state.isLoading]);
 
     const toggleWishlist = useCallback(async (productId: string) => {
         dispatch({ type: 'TOGGLE_OPTIMISTIC', payload: productId});
@@ -167,11 +177,14 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
                     headers: { "Content-Type": "application/json"},
                     body: JSON.stringify({ productId, action: "toggle"}),
                 });
+                console.log('195: fetch(APPS_WISHLIST_URL): productId: ', productId);
 
                 if(!response.ok) {
+                    console.log('198: Failed to sync: productId: ', productId);
                     throw new Error("Failed to sync");
                 }
             } catch(error) {
+                console.log('200: REVERT: ', productId);
                 dispatch({ type: "REVERT", payload: productId });
             }
         }
