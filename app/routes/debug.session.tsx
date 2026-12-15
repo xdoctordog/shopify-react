@@ -14,7 +14,7 @@ Why it's still not "secure":
   - No rate limiting
   → Treat as temporary. Delete immediately after use.
 */
-import { prisma } from "../db.server";
+import prisma from "../db.server";
 import type { Route } from "./+types/debug.session";
 
 function notFound(): Response {
