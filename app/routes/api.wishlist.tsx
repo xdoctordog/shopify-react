@@ -1,7 +1,7 @@
 
 import type { Route } from "./+types/api.wishlist";
 import { getAdminClient } from "../lib/admin-api.server";
-import { authenticate, unauthenticated, sessionStorage } from "../shopify.server";
+//import { authenticate, unauthenticated, sessionStorage } from "../shopify.server";
 
 import prisma from "../db.server";
 
@@ -44,8 +44,8 @@ async function getWishlistContext(request: Request) {
     console.log("DEBUG_SESSIONS:", JSON.stringify(sessions));
 
     try {
-        const session = await sessionStorage?.findSessionsByShop("doctordogg.myshopify.com");
-        console.error('46:', session);// +
+        // const session = await sessionStorage?.findSessionsByShop("doctordogg.myshopify.com");
+        // console.error('46:', session);// +
     } catch(error) {
         console.error('48:', error);
         console.error("49: getWishlistContext error:", error instanceof Error ? error.stack : error);
@@ -56,14 +56,15 @@ async function getWishlistContext(request: Request) {
         console.error('🟢 [Wishlist API]: 53: request: ', request);// +
 
         // https://shopify-react-m70s.onrender.com/auth?shop=doctordogg.myshopify.com
-        const { session } = await authenticate.public.appProxy(request);
+        // const { session } = await authenticate.public.appProxy(request);
 
         console.error('56:', request.url);
         const url = new URL(request.url);
         console.error('58:', url);// +
 
         // session.shop
-        const shop = session?.shop ?? url.searchParams.get("shop");
+        // const shop = session?.shop ?? url.searchParams.get("shop");
+        const shop = url.searchParams.get("shop");
 
         console.error('🟢 [Wishlist API]: 61: shop: ', shop);// +
 
@@ -120,11 +121,12 @@ function parseWishlistItems(rawValue: string | null | undefined): string[] {
     }
 }
 
+/*
 async function getAdminClientOld(shop: string): Promise<AdminGraphqlClient> {
     const { admin } = await unauthenticated.admin(shop);
-
     return admin;
 }
+*/
 
 async function fetchCustomerWishlist(
     admin: AdminGraphqlClient,
