@@ -1,5 +1,6 @@
 
 import type { Route } from "./+types/api.wishlist";
+import { getAdminClient } from "../lib/admin-api.server";
 import { authenticate, unauthenticated, sessionStorage } from "../shopify.server";
 
 import prisma from "../db.server";
@@ -119,7 +120,7 @@ function parseWishlistItems(rawValue: string | null | undefined): string[] {
     }
 }
 
-async function getAdminClient(shop: string): Promise<AdminGraphqlClient> {
+async function getAdminClientOld(shop: string): Promise<AdminGraphqlClient> {
     const { admin } = await unauthenticated.admin(shop);
 
     return admin;
@@ -239,7 +240,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     if (!shop || !customerId) {
         const errorPayload: WishlistErrorResponse = {
             hasErrors: true,
-            errorMessage: errorMessage,
+            errorMessage: errorMessage + '',
         }
 
         return Response.json(errorPayload);
