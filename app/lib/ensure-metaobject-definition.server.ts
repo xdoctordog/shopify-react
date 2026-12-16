@@ -42,6 +42,12 @@ const BACK_IN_STOCK_FIELDS = [
     type: "date_time",
     required: false,
   },
+  {
+    key: "display_title",
+    name: "Display Title",
+    type: "single_line_text_field",
+    required: true,
+  },
 ];
 
 export interface EnsureDefinitionResult {
@@ -86,7 +92,7 @@ export async function ensureBackInStockDefinition(
     }
   `;
 
-  console.log(`[Metaobject] Checking definition "${BACK_IN_STOCK_METAOBJECT_TYPE}" for ${shop}...`);
+  console.log(`🟢 [Metaobject] Checking definition "${BACK_IN_STOCK_METAOBJECT_TYPE}" for ${shop}...`);
 
   const checkResponse = await admin.graphql(checkQuery, {
     variables: { type: BACK_IN_STOCK_METAOBJECT_TYPE },
@@ -101,14 +107,14 @@ export async function ensureBackInStockDefinition(
 
   if (checkData.errors?.length) {
     const message = checkData.errors.map((e) => e.message).join("; ");
-    console.error(`[Metaobject] Failed to check definition: ${message}`);
+    console.error(`🔴 [Metaobject] Failed to check definition: ${message}`);
     throw new Error(`Failed to check metaobject definition: ${message}`);
   }
 
   const existing = checkData.data?.metaobjectDefinitionByType;
 
   if (existing?.id) {
-    console.log(`[Metaobject] Definition already exists: ${existing.id}`);
+    console.log(`🔴 [Metaobject] Definition already exists: ${existing.id}`);
     ensuredShops.add(shop);
     return {
         created: false,
@@ -120,7 +126,7 @@ export async function ensureBackInStockDefinition(
   // ---------------------------------------------------------------------------
   // Step 2: Create the definition
   // ---------------------------------------------------------------------------
-  console.log(`[Metaobject] Definition not found. Creating it...`);
+  console.log(`🟢 [Metaobject] Definition not found. Creating it...`);
 
   const createMutation = `#graphql
     mutation CreateMetaobjectDefinition($definition: MetaobjectDefinitionCreateInput!) {
@@ -171,7 +177,7 @@ export async function ensureBackInStockDefinition(
 
   if (createData.errors?.length) {
     const message = createData.errors.map((e) => e.message).join("; ");
-    console.error(`[Metaobject] Top-level create errors: ${message}`);
+    console.error(`🔴 [Metaobject] Top-level create errors: ${message}`);
     throw new Error(`Failed to create metaobject definition: ${message}`);
   }
 
@@ -182,7 +188,7 @@ export async function ensureBackInStockDefinition(
     // Shopify may return TAKEN. Treat that as success.
     const taken = userErrors.some((e) => e.code === "TAKEN");
     if (taken) {
-      console.warn(`[Metaobject] Definition appeared concurrently (TAKEN). Continuing.`);
+      console.warn(`🔴 [Metaobject] Definition appeared concurrently (TAKEN). Continuing.`);
       ensuredShops.add(shop);
       return {
         created: false,
@@ -192,12 +198,13 @@ export async function ensureBackInStockDefinition(
     }
 
     const message = userErrors.map((e) => e.message).join("; ");
-    console.error(`[Metaobject] User errors on create: ${message}`);
+    console.error(`🔴 [Metaobject] User errors on create: ${message}`);
     throw new Error(`Metaobject definition create errors: ${message}`);
   }
 
   const definition = createData.data?.metaobjectDefinitionCreate?.metaobjectDefinition;
-  console.log(`[Metaobject] Definition created successfully: ${definition?.id}`);
+  console.log(`🟢 [Metaobject] Definition created successfully: ${definition?.id}`);
+  console.log(`🟢 [Metaobject] Definition`, definition);
 
   ensuredShops.add(shop);
   return {
