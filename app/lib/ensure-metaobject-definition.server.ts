@@ -2,7 +2,7 @@
 import { getAdminClient } from "./admin-api.server";
 
 // The metaobject type identifier — must match /^[a-z][a-z0-9_]*$/
-export const BACK_IN_STOCK_METAOBJECT_TYPE = "back_in_stock_request";
+export const BACK_IN_STOCK_METAOBJECT_TYPE = "$app:back_in_stock_request";
 
 // The fields we want in the definition
 const BACK_IN_STOCK_FIELDS = [
