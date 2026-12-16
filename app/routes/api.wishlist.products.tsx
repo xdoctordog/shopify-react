@@ -29,12 +29,9 @@ export async function action({ request }: Route.ActionArgs) {
   // 1. Authenticate via App Proxy
   console.error('🟢 [Wishlist Products API]: request:', request);
   try {
+    console.error('🟢 [Wishlist Products API]: request.url:', request?.url);
     const url = new URL(request.url);
     console.error('🔵 35: [Wishlist Products API] url: ', url);
-
-    const urlShop = url.searchParams.get("shop");
-    console.error('🔵 38: [Wishlist Products API] urlShop: ', urlShop);
-    console.log(`🔵 urlShop: [${urlShop}]`);
 
     const shop = url.searchParams.get("shop");
     console.error('🔵 43: [Wishlist Products API] shop: ', shop);
