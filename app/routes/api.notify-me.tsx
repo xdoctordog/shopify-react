@@ -15,6 +15,7 @@ interface NotifyMePayload {
   email: string;
   productId: string;
   variantId: string;
+  displayTitle?: string;
 }
 
 // Convert a raw numeric ID to a Shopify GID.
@@ -72,6 +73,7 @@ export async function action({ request }: Route.ActionArgs) {
   const email = (body?.email ?? "").trim().toLowerCase();
   const productId = (body?.productId ?? "").trim();
   const variantId = (body?.variantId ?? "").trim();
+  const displayTitle = (body.displayTitle ?? "").trim();
 
   if (!email || !productId || !variantId) {
     console.error("🔴 [NotifyMe] Error: Fields: email, productId and variantId are required");
@@ -124,6 +126,7 @@ export async function action({ request }: Route.ActionArgs) {
             { key: "variant", value: variantGid },
             { key: "notified", value: "false" },
             { key: "created_at", value: new Date().toISOString() },
+            { key: "display_title", value: displayTitle || email },
           ],
         },
       },
