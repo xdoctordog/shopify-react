@@ -1,5 +1,6 @@
+
 import type { Route } from "./+types/api.wishlist.products";
-import { authenticate, unauthenticated } from "../shopify.server";
+import { getAdminClient } from "../lib/admin-api.server";
 
 // Interface for the expected payload from the frontend
 interface ProductsActionPayload {
@@ -28,10 +29,6 @@ export async function action({ request }: Route.ActionArgs) {
   // 1. Authenticate via App Proxy
   console.error('🟢 [Wishlist Products API]: request:', request);
   try {
-
-    // https://shopify-react-m70s.onrender.com/auth?shop=doctordogg.myshopify.com
-    const { session } = await authenticate.public.appProxy(request);
-
     const url = new URL(request.url);
     console.error('🔵 35: [Wishlist Products API] url: ', url);
 
@@ -39,8 +36,7 @@ export async function action({ request }: Route.ActionArgs) {
     console.error('🔵 38: [Wishlist Products API] urlShop: ', urlShop);
     console.log(`🔵 urlShop: [${urlShop}]`);
 
-    // session.shop
-    const shop = session?.shop ?? url.searchParams.get("shop");
+    const shop = url.searchParams.get("shop");
     console.error('🔵 43: [Wishlist Products API] shop: ', shop);
 
     if (!shop) {
@@ -75,7 +71,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     try {
       // 4. Get the Admin API client
-      const { admin } = await unauthenticated.admin(shop);
+      const admin = await getAdminClient(shop);
 
       // 5. Execute the GraphQL query using nodes(ids:) to fetch data in a single batch
       const query = `#graphql

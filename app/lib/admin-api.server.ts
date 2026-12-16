@@ -13,6 +13,10 @@ Why static:
 
 */
 
+/*
+    Pin the API version in one place. Change it here if you want to upgrade.
+    Must be a Shopify-supported stable version (YYYY-MM).
+*/
 const API_VERSION = "2025-01";
 
 // In-memory token cache (resets when the Render process restarts — that's fine)
@@ -109,10 +113,6 @@ export async function getAdminClient(shop: string): Promise<AdminGraphqlClient> 
     );
     throw new Error("SHOPIFY_ADMIN_API_TOKEN is not set");
   }
-
-  // Pin the API version in one place. Change it here if you want to upgrade.
-  // Must be a Shopify-supported stable version (YYYY-MM).
-  const API_VERSION = "2025-01";
 
   return {
     graphql: async (

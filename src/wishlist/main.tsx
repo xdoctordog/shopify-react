@@ -24,19 +24,6 @@ if (headerColumnRight && !document.querySelector('.' + WISHLIST_COUNTER_WRAPPER)
   headerColumnRight.prepend(headerContainer);
 }
 
-if (headerColumnRight && !document.querySelector('.auth-debug-link')) {
-    const authLink = document.createElement('a');
-    authLink.href = 'https://shopify-react-m70s.onrender.com/auth?shop=doctordogg.myshopify.com';
-    authLink.className = 'auth-debug-link';
-    authLink.textContent = '🔄 Authentication 🔄';
-    authLink.style.marginLeft = '10px';
-    authLink.style.fontSize = '12px';
-    authLink.style.color = '#888';
-    authLink.style.textDecoration = 'none';
-
-    headerColumnRight.prepend(authLink);
-}
-
 const productCards = document.querySelectorAll<HTMLElement>('product-card[data-product-id]');
 const productMounts = Array.from(productCards).map((productCard) => {
   const productId = productCard.dataset.productId;
