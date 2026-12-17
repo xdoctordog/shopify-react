@@ -22,7 +22,7 @@ export function WishlistPage() {
         let isCancelled = false;
         setIsFetching(true);
 
-        fetch('/apps/wishlist/products', {
+        fetch('/apps/doctordogg/wishlist/products', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ids: idsString.split(',') }),

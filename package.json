@@ -2,19 +2,16 @@
   "name": "ring-builder",
   "private": true,
   "scripts": {
-
     "build": "react-router build",
     "dev": "react-router dev",
-
     "build:ring-builder": "vite build --config vite.ring-builder.config.js",
     "watch:ring-builder": "vite build --config vite.ring-builder.config.js --watch",
-
     "build:countdown": "vite build --config vite.countdown.config.js",
     "watch:countdown": "vite build --config vite.countdown.config.js --watch",
-
     "build:wishlist": "vite build --config vite.wishlist.config.js",
     "watch:wishlist": "vite build --config vite.wishlist.config.js --watch",
-
+    "build:restock": "vite build --config vite.restock-notification.config.js",
+    "watch:restock": "vite build --config vite.restock-notification.config.js --watch",
     "config:link": "shopify app config link",
     "generate": "shopify app generate",
     "deploy": "shopify app deploy",
@@ -45,8 +42,8 @@
     "@shopify/shopify-app-session-storage-prisma": "^11.0.0",
     "isbot": "^5.1.31",
     "prisma": "^6.16.3",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-router": "7.18.2",
     "vite-tsconfig-paths": "^5.1.4"
   },
@@ -55,8 +52,8 @@
     "@shopify/polaris-types": "^2.0.0",
     "@types/eslint": "^9.6.1",
     "@types/node": "^22.18.8",
-    "@types/react": "^18.3.25",
-    "@types/react-dom": "^18.3.7",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
     "@vitejs/plugin-react": "^5.2.0",

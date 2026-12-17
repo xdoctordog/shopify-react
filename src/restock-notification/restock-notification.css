@@ -1,0 +1,37 @@
+.restock-mount {
+  margin: 16px 0;
+}
+
+.restock-mount form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.restock-mount label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.restock-mount input[type="email"] {
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.restock-mount button[type="submit"] {
+  padding: 10px 16px;
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.restock-mount button[type="submit"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

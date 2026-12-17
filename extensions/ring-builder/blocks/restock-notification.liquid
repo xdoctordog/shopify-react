@@ -1,0 +1,30 @@
+
+{% if product %}
+  {% assign variants_json = "[" %}
+  {% for variant in product.variants %}
+    {% if forloop.first == false %}
+      {% assign variants_json = variants_json | append: "," %}
+    {% endif %}
+    {% assign title_json = variant.title | json %}
+    {% assign variant_obj = '{"id":' | append: variant.id
+    | append: ',"title":' | append: title_json
+    | append: ',"available":' | append: variant.available
+    | append: '}' %}
+    {% assign variants_json = variants_json | append: variant_obj %}
+  {% endfor %}
+  {% assign variants_json = variants_json | append: "]" %}
+
+  <script type="application/json" id="restock-product-data">
+    {"id":{{ product.id | json }},"title":{{ product.title | json }},"variants":{{ variants_json }}}
+  </script>
+
+  <script src="{{ 'restock-notification.js' | asset_url }}" defer></script>
+  <link rel="stylesheet" href="{{ 'restock-notification.css' | asset_url }}">
+{% endif %}
+
+{% schema %}
+{
+  "name": "Restock Notification",
+  "target": "body"
+}
+{% endschema %}

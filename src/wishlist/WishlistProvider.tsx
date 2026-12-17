@@ -14,7 +14,7 @@ import React, {
 import type { WishlistState, WishlistAction, WishlistContextValue } from "./wishlist.types.ts";
 
 const WISHLIST_ITEMS_KEY = 'wishlist_items';
-const APPS_WISHLIST_URL = '/apps/wishlist';
+const APPS_WISHLIST_URL = '/apps/doctordogg/wishlist';
 
 const getSnapshot = () => localStorage.getItem(WISHLIST_ITEMS_KEY);
 

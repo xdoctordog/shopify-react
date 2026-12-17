@@ -19,6 +19,6 @@ api_version = "2027-01"
 # automatically_update_urls_on_dev = true
 
 [app_proxy]
-url = "https://shopify-react-m70s.onrender.com/api/wishlist"
-subpath = "wishlist"
+url = "https://shopify-react-m70s.onrender.com/api"
 prefix = "apps"
+subpath = "doctordogg"
