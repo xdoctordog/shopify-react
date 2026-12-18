@@ -1,3 +1,5 @@
+/* Restock notification widget */
+
 .restock-mount {
   margin: 16px 0;
 }
@@ -5,33 +7,79 @@
 .restock-mount form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .restock-mount label {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #4a5568;
 }
 
 .restock-mount input[type="email"] {
-  padding: 10px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
   font-size: 14px;
+  color: #111827;
+  background: #ffffff;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.restock-mount input[type="email"]:focus {
+  outline: none;
+  border-color: #16213e;
+  box-shadow: 0 0 0 3px rgba(22, 33, 62, 0.12);
+}
+
+/* Button styled to match the countdown widget */
 .restock-mount button[type="submit"] {
-  padding: 10px 16px;
-  background: #111;
-  color: #fff;
+  width: 100%;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: #ffffff;
   border: none;
-  border-radius: 4px;
-  font-size: 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: opacity 0.2s;
+  box-shadow: 0 4px 12px rgba(22, 33, 62, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  box-sizing: border-box;
+}
+
+.restock-mount button[type="submit"]:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(22, 33, 62, 0.35);
+}
+
+.restock-mount button[type="submit"]:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(22, 33, 62, 0.25);
 }
 
 .restock-mount button[type="submit"]:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+.restock-mount p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.restock-mount p[role="alert"] {
+  color: #dc2626;
+}
+
+.restock-mount p[role="status"] {
+  color: #166534;
 }

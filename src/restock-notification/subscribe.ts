@@ -19,6 +19,9 @@ export async function subscribe(
   input: SubscribeInput,
   context: SubscribeContext,
 ): Promise<void> {
+
+  console.log('⚙️ [Restock] subscribe is called: context: ', context);
+
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -29,6 +32,8 @@ export async function subscribe(
       displayTitle: `${input.email} — ${context.productTitle}`,
     }),
   });
+
+  console.log('⚙️ [Restock] subscribe is finished.');
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));

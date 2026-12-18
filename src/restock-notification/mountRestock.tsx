@@ -7,7 +7,6 @@ import './restock-notification.css';
 
 const CART_FORM_SELECTOR = 'form[action*="/cart/add"]';
 const VARIANT_INPUT_SELECTOR = 'input[name="id"]';
-const BUTTONS_CONTAINER_SELECTOR = '.product-form-buttons';
 const POLL_INTERVAL_MS = 200;
 
 export function mountRestock(product: ProductData): void {
@@ -26,8 +25,8 @@ export function mountRestock(product: ProductData): void {
   const mount = document.createElement('div');
   mount.className = 'restock-mount';
 
-  const anchor = form.querySelector(BUTTONS_CONTAINER_SELECTOR) ?? form;
-  anchor.insertAdjacentElement('afterend', mount);
+  form.insertAdjacentElement('afterend', mount);
+
 
   const root = createRoot(mount);
 
@@ -51,6 +50,10 @@ export function mountRestock(product: ProductData): void {
       (v) => String(v.id) === String(variantId),
     );
     const shouldShow = !!variant && variant.available === false;
+
+
+    console.log("⚙️ <RestockNotification> product: ", product);
+    console.log("⚙️ <RestockNotification> variantId: ", variantId);
 
     // Render null (rather than unmount) when hidden — keeps the root alive
     // and preserves form state if the user re-selects an unavailable variant.

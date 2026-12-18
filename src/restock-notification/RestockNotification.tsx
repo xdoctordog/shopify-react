@@ -1,5 +1,5 @@
 
-import { useActionState } from "react";
+import { useActionState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 
 type ActionState =
@@ -37,8 +37,16 @@ export default function RestockNotification({
   variantId,
   onSubscribe,
 }: RestockNotificationProps) {
+
+  console.log('⚙️ [Restock] RestockNotification called');
+
+  const [isPending, startTransition] = useTransition();
+
   const [state, formAction] = useActionState(
     async (_previousState: ActionState, formData: FormData): Promise<ActionState> => {
+
+      console.log('⚙️ [Restock] actionFn called, formData:', [...formData.entries()]);
+
       const emailValue = formData.get("email");
       const submittedVariantId = formData.get("variantId");
       const submittedProductId = formData.get("productId");
@@ -51,6 +59,8 @@ export default function RestockNotification({
         typeof submittedProductId !== "string" ||
         !submittedProductId
       ) {
+        console.log('⚙️ Please enter a valid email address');
+
         return {
           status: "error",
           message: "Please enter a valid email address.",
@@ -70,6 +80,9 @@ export default function RestockNotification({
           message: "We'll notify you when this item is available.",
         };
       } catch {
+
+        console.log("⚙️ We couldn't submit your request. Please try again.");
+
         return {
           status: "error",
           message: "We couldn't submit your request. Please try again.",
@@ -80,8 +93,18 @@ export default function RestockNotification({
   );
 
   return (
-    <form action={formAction}>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        console.log('⚙️ [Restock] manual submit', Object.fromEntries(formData));
+        startTransition(() => {
+          formAction(formData);
+        });
+      }}
+    >
       <input type="hidden" name="variantId" value={variantId} />
+      <input type="hidden" name="productId" value={productId} />
 
       <label htmlFor="restock-email">Email address</label>
       <input
