@@ -1,5 +1,5 @@
 
-import { useActionState, useTransition } from "react";
+import { useActionState, useTransition, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 type ActionState =
@@ -38,12 +38,18 @@ export default function RestockNotification({
   onSubscribe,
 }: RestockNotificationProps) {
 
+  const emailId = useId();
+  const [email, setEmail] = useState<string | undefined>();
+
   console.log('⚙️ [Restock] RestockNotification called');
 
   const [isPending, startTransition] = useTransition();
 
   const [state, formAction] = useActionState(
-    async (_previousState: ActionState, formData: FormData): Promise<ActionState> => {
+    async (
+      _previousState: ActionState,
+      formData: FormData
+    ): Promise<ActionState> => {
 
       console.log('⚙️ [Restock] actionFn called, formData:', [...formData.entries()]);
 
@@ -74,6 +80,8 @@ export default function RestockNotification({
           productTitle,
           variantId: submittedVariantId,
         });
+
+        setEmail("");
 
         return {
           status: "success",
@@ -106,12 +114,14 @@ export default function RestockNotification({
       <input type="hidden" name="variantId" value={variantId} />
       <input type="hidden" name="productId" value={productId} />
 
-      <label htmlFor="restock-email">Email address</label>
+      <label htmlFor="{emailId}">Email address</label>
       <input
-        id="restock-email"
+        id={emailId}
         name="email"
         type="email"
         autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
         required
       />
 
