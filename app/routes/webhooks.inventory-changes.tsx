@@ -6,7 +6,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   try {
 
-    console.log("secret process.env.SHOPIFY_API_SECRET:", process.env.SHOPIFY_API_SECRET, "length:", process.env.SHOPIFY_API_SECRET?.length);
+    console.log("🔔 [Webhook] secret process:", process);
+
+    console.log("🔔 [Webhook] secret process.env.SHOPIFY_API_SECRET:", process.env.SHOPIFY_API_SECRET, "length:", process.env.SHOPIFY_API_SECRET?.length);
 
     const { topic, shop, payload } = await authenticate.webhook(request);
 
