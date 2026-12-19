@@ -3,5 +3,5 @@ import { mountRestock } from './mountRestock';
 
 const product = readProductData();
 if (product) {
-  mountRestock(product);
+  const cleanup: () => void = mountRestock(product);
 }

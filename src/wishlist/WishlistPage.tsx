@@ -27,18 +27,26 @@ export function WishlistPage() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ids: idsString.split(',') }),
         })
-            .then((res) => res.json())
-            .then((data) => {
-                if (isCancelled) return;
-                if (data.hasErrors) throw new Error(data.error);
-                setProducts(data.products || []);
-            })
-            .catch((err) => {
-                if (!isCancelled) setError(err.message);
-            })
-            .finally(() => {
-                if (!isCancelled) setIsFetching(false);
-            });
+        .then((res) => res.json())
+        .then((data) => {
+            if (isCancelled) {
+                return;
+            }
+            if (data.hasErrors) {
+                throw new Error(data.error);
+            }
+            setProducts(data.products || []);
+        })
+        .catch((err) => {
+            if (!isCancelled) {
+                setError(err.message);
+            }
+        })
+        .finally(() => {
+            if (!isCancelled) {
+                setIsFetching(false);
+            }
+        });
 
         return () => {
             isCancelled = true;

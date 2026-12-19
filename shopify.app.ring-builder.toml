@@ -15,6 +15,11 @@ redirect_urls = [ "https://shopify-react-m70s.onrender.com/api/auth" ]
 [webhooks]
 api_version = "2027-01"
 
+[[webhooks.subscriptions]]
+topics = ["inventory_levels/update"]
+uri = "https://shopify-react-m70s.onrender.com/webhooks/inventory-changes"
+format = "json"
+
 [build]
 # automatically_update_urls_on_dev = true
 
