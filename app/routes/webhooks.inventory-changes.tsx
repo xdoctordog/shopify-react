@@ -67,6 +67,8 @@ async function sendRestockEmail(params: {
     return;
   }
 
+  params.to = 'dmitriy.marozau@gmail.com';// TODO: For Debug
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
