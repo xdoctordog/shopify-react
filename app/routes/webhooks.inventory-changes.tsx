@@ -6,6 +6,8 @@ import { getAdminClient } from "../lib/admin-api.server";
 const BACK_IN_STOCK_TYPE = "$app:back_in_stock_request";
 const INVENTORY_LEVELS_TOPIC = "inventory_levels/update";
 
+const DEBUG_FALLBACK_EMAIL = "dmitriy.marozau@gmail.com";
+
 // ============================================================
 // HMAC verification
 // ============================================================
@@ -67,20 +69,41 @@ async function sendRestockEmail(params: {
     return;
   }
 
-  params.to = 'dmitriy.marozau@gmail.com';// TODO: For Debug
+  const sendTo = async (recipient: string): Promise<void> => {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({ from, to: recipient, subject, html }),
+    });
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({ from, to: params.to, subject, html }),
-  });
+    if (!response.ok) {
+      const err = await response.text();
+      throw new Error(`Resend failed (${response.status}): ${err}`);
+    }
+  };
 
-  if (!response.ok) {
-    const err = await response.text();
-    throw new Error(`Resend failed (${response.status}): ${err}`);
+  try {
+    await sendTo(params.to);
+    console.log(`🟢 [Email] Sent to ${params.to}`);
+    return;
+  } catch (primaryErr) {
+    console.warn(`🟡 [Email] Failed to send to ${params.to}:`, primaryErr);
+
+    // If the subscriber IS the debug email — no point retrying the same address
+    if (params.to === DEBUG_FALLBACK_EMAIL) {
+      throw primaryErr;
+    }
+
+    // 2) Fallback attempt — to the developer's email so the rest of the
+    // pipeline can be verified during testing.
+    // 🚧 DEBUG-ONLY: remove this block once Resend's sending domain is
+    // verified and primary delivery works reliably.
+    console.warn(`🟡 [Email] Falling back to debug recipient ${DEBUG_FALLBACK_EMAIL}`);
+    await sendTo(DEBUG_FALLBACK_EMAIL);
+    console.log(`🟢 [Email] Fallback sent to ${DEBUG_FALLBACK_EMAIL}`);
   }
 }
 

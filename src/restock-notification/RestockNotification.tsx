@@ -21,12 +21,12 @@ type RestockNotificationProps = {
 
 const initialState: ActionState = { status: "idle" };
 
-function SubmitButton() {
+function SubmitButton({ isPending }: { isPending: boolean }) {
   const { pending } = useFormStatus();
 
   return (
-    <button type="submit" disabled={pending}>
-      {pending ? "Submitting…" : "Notify me when available"}
+    <button type="submit" disabled={isPending}>
+      {isPending ? "Submitting data ..." : "Notify me when available"}
     </button>
   );
 }
@@ -43,14 +43,15 @@ export default function RestockNotification({
 
   console.log('⚙️ [Restock] RestockNotification called');
 
-  const [isPending, startTransition] = useTransition();
+  const [_isPending, startTransition] = useTransition();
 
-  const [state, formAction] = useActionState(
+  const [state, formAction, isPending] = useActionState(
     async (
       _previousState: ActionState,
       formData: FormData
     ): Promise<ActionState> => {
 
+      console.log('⚙️ [Restock] actionFn called, _previousState:', _previousState);
       console.log('⚙️ [Restock] actionFn called, formData:', [...formData.entries()]);
 
       const emailValue = formData.get("email");
@@ -97,41 +98,46 @@ export default function RestockNotification({
         };
       }
     },
-    initialState,
+    initialState
   );
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        console.log('⚙️ [Restock] manual submit', Object.fromEntries(formData));
-        startTransition(() => {
-          formAction(formData);
-        });
-      }}
-    >
-      <input type="hidden" name="variantId" value={variantId} />
-      <input type="hidden" name="productId" value={productId} />
+    <div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
 
-      <label htmlFor="{emailId}">Email address</label>
-      <input
-        id={emailId}
-        name="email"
-        type="email"
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-      />
+          const formData = new FormData(e.currentTarget);
+          console.log('⚙️ [Restock] manual submit', Object.fromEntries(formData));
+          startTransition(() => {
+            console.log('⚙️ [Restock] manual submit startTransition()');
+            formAction(formData);
+          });
+        }}
+      >
+        <input type="hidden" name="variantId" value={variantId} />
+        <input type="hidden" name="productId" value={productId} />
 
-      <SubmitButton />
+        <label htmlFor={emailId}>Email address</label>
+        <input
+          id={emailId}
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
 
-      {state.status !== "idle" && (
-        <p role={state.status === "error" ? "alert" : "status"}>
-          {state.message}
-        </p>
-      )}
-    </form>
+        <SubmitButton isPending={isPending}/>
+
+        {state.status !== "idle" && (
+          <p role={state.status === "error" ? "alert" : "status"}>
+            {state.message}
+          </p>
+        )}
+      </form>
+      {isPending && <p>Sending ...</p>}
+    </div>
   );
 }
