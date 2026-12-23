@@ -69,51 +69,6 @@
   transform: scale(1.08);
 }
 
-/* --- Styles for the counter in the header --- */
-.wishlist-counter {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  text-decoration: none;
-  color: #333;
-  transition: transform 0.2s ease;
-}
-
-.wishlist-counter:hover {
-  transform: scale(1.1);
-}
-
-.wishlist-counter__icon {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Red label with a number */
-.wishlist-counter__badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  background-color: #e53935;
-  color: white;
-  font-size: 10px;
-  font-weight: 700;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
 .wishlist-button.active svg {
   fill: #e53935;
   stroke: #e53935;
@@ -218,4 +173,122 @@
   color: #fff;
   text-decoration: none;
   border-radius: 4px;
+}
+
+/* --- Header wishlist counter wrapper --- */
+
+/* Wrapper around the counter. Rendered via prepend() into
+   .header__column--right, before the account/cart icons. */
+.wishlist-counter-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  /* Match the gap the theme uses between its own header icons.
+     Adjust if your theme uses a different value. */
+  margin-right: 4px;
+}
+
+@media (max-width: 749px) {
+  .wishlist-counter-wrapper {
+    margin-right: 8px;
+  }
+}
+
+@media (max-width: 479px) {
+  .wishlist-counter-wrapper {
+    margin-right: 6px;
+  }
+}
+
+/* --- Counter itself --- */
+
+.wishlist-counter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  text-decoration: none;
+  color: inherit;               /* inherit from theme, not hardcoded #333 */
+  transition: transform 0.2s ease;
+  /* Prevent the flex parent from shrinking the counter */
+  flex-shrink: 0;
+}
+
+.wishlist-counter:hover {
+  transform: scale(1.1);
+}
+
+.wishlist-counter__icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Badge */
+.wishlist-counter__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background-color: #e53935;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  /* Prevent badge from being clipped if parent has overflow:hidden */
+  pointer-events: none;
+}
+
+/* --- Mobile: shrink the counter to match the theme's header icons --- */
+
+@media (max-width: 749px) {
+  .wishlist-counter {
+    width: 32px;
+    height: 32px;
+  }
+
+  .wishlist-counter__icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .wishlist-counter__badge {
+    width: 14px;
+    height: 14px;
+    font-size: 9px;
+    top: 0;
+    right: 0;
+  }
+}
+
+/* --- Extra-tight headers (small phones) --- */
+
+@media (max-width: 479px) {
+  .wishlist-counter {
+    width: 28px;
+    height: 28px;
+  }
+
+  .wishlist-counter__icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .wishlist-counter__badge {
+    width: 12px;
+    height: 12px;
+    font-size: 8px;
+  }
 }

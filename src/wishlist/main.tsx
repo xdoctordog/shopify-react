@@ -16,12 +16,12 @@ const appDiv = document.createElement('div');
 appDiv.id = 'wishlist-app-root';
 document.body.appendChild(appDiv);
 
-const headerColumnRight = document.querySelector<HTMLElement>('.header__column--right');
+const headerActions = document.querySelector<HTMLElement>('header-actions');
 let headerContainer: HTMLElement | null = null;
-if (headerColumnRight && !document.querySelector('.' + WISHLIST_COUNTER_WRAPPER)) {
+if (headerActions && !document.querySelector('.' + WISHLIST_COUNTER_WRAPPER)) {
   headerContainer = document.createElement('div');
   headerContainer.className = WISHLIST_COUNTER_WRAPPER;
-  headerColumnRight.prepend(headerContainer);
+  headerActions.prepend(headerContainer);
 }
 
 const productCards = document.querySelectorAll<HTMLElement>('product-card[data-product-id]');

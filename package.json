@@ -12,6 +12,10 @@
     "watch:wishlist": "vite build --config vite.wishlist.config.js --watch",
     "build:restock": "vite build --config vite.restock-notification.config.js",
     "watch:restock": "vite build --config vite.restock-notification.config.js --watch",
+
+    "build:holiday": "vite build --config vite.holiday.config.js",
+    "watch:holiday": "vite build --config vite.holiday.config.js --watch",
+
     "config:link": "shopify app config link",
     "generate": "shopify app generate",
     "deploy": "shopify app deploy",

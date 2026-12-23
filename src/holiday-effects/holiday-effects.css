@@ -1,0 +1,139 @@
+
+/* ============ Snowflakes ============ */
+
+.holiday-snowflakes {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;   /* никогда не блокирует клики */
+  z-index: 9998;
+  overflow: hidden;
+}
+
+.holiday-snowflake {
+  /*
+  color: #ffffff;
+  text-shadow: 0 0 4px rgba(100, 150, 255, 0.5);
+  */
+
+  position: absolute;
+  top: -40px;
+  /* 🟢 Light icy blue — softer than pure white, reads well on dark hero
+     and stays visible on the white header */
+  color: #b8e0ff;
+  /* Blueish glow to match the new tint */
+  text-shadow:
+    0 0 4px rgba(160, 210, 255, 0.7),
+    0 0 8px rgba(160, 210, 255, 0.35);
+  animation-name: holiday-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  user-select: none;
+}
+
+@keyframes holiday-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(var(--drift, 0px), 105vh) rotate(360deg);
+  }
+}
+
+/* ============ Tree & Snowman ============ */
+
+.holiday-tree {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: 90px;
+  height: 135px;
+  pointer-events: none;
+  z-index: 9997;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+  opacity: 0.95;
+}
+
+.holiday-snowman {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 80px;
+  height: 107px;
+  pointer-events: none;
+  z-index: 9997;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+  opacity: 0.95;
+}
+
+/* ============ Discount banner ============ */
+
+.holiday-banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  z-index: 9999;
+  max-width: calc(100vw - 32px);
+  pointer-events: auto;
+}
+
+.holiday-banner__text strong {
+  color: #ffd700;
+}
+
+.holiday-banner__close {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  opacity: 0.6;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.holiday-banner__close:hover {
+  opacity: 1;
+}
+
+/* ============ Accessibility: respect reduced-motion ============ */
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-snowflakes {
+    display: none;
+  }
+}
+
+/* ============ Mobile: smaller tree/snowman, banner responsive ============ */
+
+@media (max-width: 640px) {
+  .holiday-tree {
+    width: 60px;
+    height: 90px;
+    left: 8px;
+    bottom: 8px;
+  }
+
+  .holiday-snowman {
+    width: 52px;
+    height: 70px;
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .holiday-banner {
+    font-size: 13px;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+}

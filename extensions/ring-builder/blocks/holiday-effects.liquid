@@ -1,0 +1,37 @@
+
+{% comment %}
+  Holiday Effects — App Embed (target: body)
+  Shows falling snowflakes + tree + snowman + discount banner
+  for LOGGED-IN customers during a configurable pre-New Year window.
+
+  Config via shop-level metafields (single source for all customers):
+    custom.holiday_start    — ISO date, e.g. "2026-12-01"
+    custom.holiday_end      — ISO date, e.g. "2027-01-31"
+    custom.holiday_discount — discount percent, e.g. "15"
+{% endcomment %}
+
+{% assign now_ts = 'now' | date: '%s' | plus: 0 %}
+
+{% assign holiday_start  = shop.metafields.custom.holiday_start.value    | default: '2026-12-01' %}
+{% assign holiday_end    = shop.metafields.custom.holiday_end.value      | default: '2027-01-31' %}
+{% assign holiday_discount = shop.metafields.custom.holiday_discount.value | default: '10' %}
+
+{% assign start_ts = holiday_start | date: '%s' | plus: 0 %}
+{% assign end_ts   = holiday_end   | date: '%s' | plus: 86400 | minus: 1 %}
+
+{% if now_ts >= start_ts and now_ts <= end_ts %}
+  <div
+    class="holiday-mount"
+    data-discount="{{ holiday_discount | escape }}"
+  ></div>
+
+  <script src="{{ 'holiday-effects.js' | asset_url }}" defer></script>
+  <link rel="stylesheet" href="{{ 'holiday-effects.css' | asset_url }}">
+{% endif %}
+
+{% schema %}
+{
+  "name": "Holiday Effects",
+  "target": "body"
+}
+{% endschema %}
