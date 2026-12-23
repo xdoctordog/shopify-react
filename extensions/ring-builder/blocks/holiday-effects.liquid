@@ -12,9 +12,9 @@
 
 {% assign now_ts = 'now' | date: '%s' | plus: 0 %}
 
-{% assign holiday_start  = shop.metafields.custom.holiday_start.value    | default: '2026-12-01' %}
-{% assign holiday_end    = shop.metafields.custom.holiday_end.value      | default: '2027-01-31' %}
-{% assign holiday_discount = shop.metafields.custom.holiday_discount.value | default: '10' %}
+{% assign holiday_start  = shop.metafields.custom.holiday_start.value    | default: '1986-12-01' %}
+{% assign holiday_end    = shop.metafields.custom.holiday_end.value      | default: '2030-01-31' %}
+{% assign holiday_discount = shop.metafields.custom.holiday_discount.value | default: '99' %}
 
 {% assign start_ts = holiday_start | date: '%s' | plus: 0 %}
 {% assign end_ts   = holiday_end   | date: '%s' | plus: 86400 | minus: 1 %}
@@ -23,6 +23,11 @@
   <div
     class="holiday-mount"
     data-discount="{{ holiday_discount | escape }}"
+    data-authenticated="{% if customer %}true{% else %}false{% endif %}"
+    data-holiday-start="{{ holiday_start }}"
+    data-holiday-end="{{ holiday_end }}"
+    data-holiday-discount="{{ holiday_discount }}"
+    data-customer-name="{{ customer.first_name | escape }}"
   ></div>
 
   <script src="{{ 'holiday-effects.js' | asset_url }}" defer></script>

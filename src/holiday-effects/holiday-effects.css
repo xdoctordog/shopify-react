@@ -137,3 +137,20 @@
     gap: 8px;
   }
 }
+
+/* Sign-in link inside the guest banner */
+.holiday-banner__link {
+  color: #ffd700;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.holiday-banner__link:hover {
+  text-decoration: none;
+}
+
+/* Optional: visually distinguish guest vs customer banner */
+.holiday-banner--guest {
+  background: linear-gradient(135deg, #2a2a4a 0%, #1f2a4a 100%);
+}
+
